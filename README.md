@@ -3,7 +3,7 @@
 
 Bootable USB creator — Like Ventoy, but 100% open source
 
-![logo](./doc/img/LibreToy.png)
+![logo](./docs/img/LibreToy.png)
 
 
 <a href="https://gradient.c3d2.de/organization/test/project/libretoy"><img src="https://gradient.c3d2.de/api/v1/projects/test/libretoy/badge" alt="Gradient"></a>

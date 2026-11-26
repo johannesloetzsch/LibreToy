@@ -12,7 +12,7 @@
     extraEntriesBeforeNixOS = true;
     default = "saved";
 
-    splashImage = ../../../doc/img/LibreToy.png;
+    splashImage = ../../../docs/img/LibreToy.png;
     splashMode = "stretch";
   };
 }
