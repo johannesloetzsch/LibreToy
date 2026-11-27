@@ -1,57 +1,16 @@
 # Glossary {#section-glossary}
 
-:::::::::::: sidebar
-::: title
-:::
-
-:::: formalpara
-::: title
-Contents
-:::
-
-The most important domain and technical terms that your stakeholders use
-when discussing the system.
-::::
-
-You can also see the glossary as source for translations if you work in
-multi-language teams.
-
-:::: formalpara
-::: title
-Motivation
-:::
-
-You should clearly define your terms, so that all stakeholders
-::::
-
-- have an identical understanding of these terms
-
-- do not use synonyms and homonyms
-
-:::: formalpara
-::: title
-Form
-:::
-
-A table with columns \<Term\> and \<Definition\>.
-::::
-
-Potentially more columns in case you need translations.
-
-:::: formalpara
-::: title
-Further Information
-:::
-
-See [Glossary](https://docs.arc42.org/section-12/) in the arc42
-documentation.
-::::
-::::::::::::
-
-+----------------------+-----------------------------------------------+
-| Term                 | Definition                                    |
-+======================+===============================================+
-| *\<Term-1\>*         | *\<definition-1\>*                            |
-+----------------------+-----------------------------------------------+
-| *\<Term-2\>*         | *\<definition-2\>*                            |
-+----------------------+-----------------------------------------------+
+| Term | Definition |
+| --- | --- |
+| LibreToy | A free replacement for the core functionality of Ventoy, built reproducibly with Nix. |
+| Minimal image | The deliverable that carries the boot partition and the bootloader, without kernel and initrd. |
+| Full image | The deliverable with kernel and initrd; the recommended way. |
+| Installer entry | The bootloader entry that starts the initrd. |
+| Initrd | The early userspace environment, here the installer. |
+| Catalog | The flake module that holds the images as URL and hash. |
+| JSON layer | The versioned user configuration the partitioning is derived from. |
+| Repartitioning | Changing the partitions on the stick without writing it anew. |
+| Loopback boot | Starting an image from a file without unpacking it. |
+| BBP | BIOS boot partition, required by GRUB in BIOS mode. |
+| ESP | EFI system partition, FAT-formatted, read by the firmware. |
+| Template | A shipped example configuration. |

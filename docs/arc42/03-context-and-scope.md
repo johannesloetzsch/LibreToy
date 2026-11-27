@@ -1,140 +1,32 @@
 # Context and Scope {#section-context-and-scope}
 
-:::::::::::: sidebar
-::: title
-:::
-
-:::: formalpara
-::: title
-Contents
-:::
-
-Context and scope - as the name suggests - delimits your system (i.e.
-your scope) from all its communication partners (neighboring systems and
-users, i.e. the context of your system). It thereby specifies the
-external interfaces.
-::::
-
-If necessary, differentiate the business context (domain specific inputs
-and outputs) from the technical context (channels, protocols, hardware).
-
-:::: formalpara
-::: title
-Motivation
-:::
-
-The domain interfaces and technical interfaces to communication partners
-are among your system's most critical aspects. Make sure that you
-completely understand them.
-::::
-
-:::: formalpara
-::: title
-Form
-:::
-
-Various options:
-::::
-
-- Context diagrams
-
-- Lists of communication partners and their interfaces.
-
-:::: formalpara
-::: title
-Further Information
-:::
-
-See [Context and Scope](https://docs.arc42.org/section-3/) in the arc42
-documentation.
-::::
-::::::::::::
-
 ## Business Context {#_business_context}
 
-:::::::::: sidebar
-::: title
-:::
+| Partner | Exchange |
+| --- | --- |
+| Upstream (nixpkgs, disko, `grub-iso-multiboot`) | Components at build time. |
+| Build, done by the CI or by the user | Builds an image from the sources. |
+| User who flashes | Writes an image to a stick, either self-built or a published artifact, and boots images from it. |
+| Distribution mirrors | Supply the ISO files; LibreToy references them by URL and hash. |
+| NixOS-based distributions (InfOS, yoloOS, nixos-genode-hybrid) | Supply the contents of a root partition; receive the installer image, the bootloader and the disko abstraction module. |
 
-:::: formalpara
-::: title
-Contents
-:::
-
-Specification of **all** communication partners (users, IT-systems, ...​)
-with explanations of domain specific inputs and outputs or interfaces.
-Optionally you can add domain specific formats or communication
-protocols.
-::::
-
-:::: formalpara
-::: title
-Motivation
-:::
-
-All stakeholders should understand which data are exchanged with the
-environment of the system.
-::::
-
-:::: formalpara
-::: title
-Form
-:::
-
-All kinds of diagrams that show the system as a black box and specify
-the domain interfaces to communication partners.
-::::
-
-Alternatively (or additionally) you can use a table. The title of the
-table is the name of your system, the three columns contain the name of
-the communication partner, the inputs, and the outputs.
-::::::::::
-
-**\<Diagram or Table\>**
-
-**\<optionally: Explanation of external domain interfaces\>**
+Hashes and signatures come from the maintainers, not from the CI or the
+distributor. Whoever uses a published artifact instead of building it should verify
+it against the maintainers' hashes and signatures, so the distributor does not
+have to be trusted.
 
 ## Technical Context {#_technical_context}
 
-:::::::::: sidebar
-::: title
-:::
+| Channel | What flows |
+| --- | --- |
+| Firmware, BIOS or UEFI | Starts GRUB. |
+| Stick as a block device | Images, configurations and templates. |
+| Network in the initrd | Images from the catalog and the current upstream flake. |
+| Host operating system | The image is written to the device; the minimal image is grown there. |
+| Target machine | The started images run there. |
 
-:::: formalpara
-::: title
-Contents
-:::
+## Scope {#_scope}
 
-Technical interfaces (channels and transmission media) linking your
-system to its environment. In addition a mapping of domain specific
-input/output to the channels, i.e. an explanation which I/O uses which
-channel.
-::::
-
-:::: formalpara
-::: title
-Motivation
-:::
-
-Many stakeholders make architectural decision based on the technical
-interfaces between the system and its context. Especially infrastructure
-or hardware designers decide these technical interfaces.
-::::
-
-:::: formalpara
-::: title
-Form
-:::
-
-E.g. UML deployment diagram describing channels to neighboring systems,
-together with a mapping table showing the relationships between channels
-and input/output.
-::::
-::::::::::
-
-**\<Diagram or Table\>**
-
-**\<optionally: Explanation of technical interfaces\>**
-
-**\<Mapping Input/Output to Channels\>**
-
+LibreToy is not a distribution. It hosts no ISOs and keeps no persistent system
+on the stick. The contents of a root partition come from the NixOS-based
+distributions that use it.

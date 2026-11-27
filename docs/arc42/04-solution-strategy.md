@@ -1,57 +1,20 @@
 # Solution Strategy {#section-solution-strategy}
 
-:::::::::::: sidebar
-::: title
-:::
+LibreToy is built on NixOS and flakes: one codebase describes the system, and
+builds are reproducible.
 
-:::: formalpara
-::: title
-Contents
-:::
-
-A short summary and explanation of the fundamental decisions and
-solution strategies, that shape system architecture. It includes
-::::
-
-- technology decisions
-
-- decisions about the top-level decomposition of the system, e.g. usage
-  of an architectural pattern or design pattern
-
-- decisions on how to achieve key quality goals
-
-- relevant organizational decisions, e.g. selecting a development
-  process or delegating certain tasks to third parties.
-
-:::: formalpara
-::: title
-Motivation
-:::
-
-These decisions form the cornerstones for your architecture. They are
-the foundation for many other detailed decisions or implementation
-rules.
-::::
-
-:::: formalpara
-::: title
-Form
-:::
-
-Keep the explanations of such key decisions short.
-::::
-
-Motivate what was decided and why it was decided that way, based upon
-problem statement, quality goals and key constraints. Refer to details
-in the following sections.
-
-:::: formalpara
-::: title
-Further Information
-:::
-
-See [Solution Strategy](https://docs.arc42.org/section-4/) in the arc42
-documentation.
-::::
-::::::::::::
-
+1. **Two deliverables from one codebase.** The full image — kernel and initrd
+   included — is the default. The minimal image carries the bootloader only, is
+   an official deliverable, and is grown to the device size from the host after
+   copying.
+2. **disko builds, a dedicated solution repartitions.** disko produces the
+   deliverables. Repartitioning on the device is not covered by disko and is
+   done by a separate solution, fed from a simpler JSON format that also drives
+   the build.
+3. **GRUB boots the images.** GRUB with `grub-iso-multiboot` starts copied
+   images by loopback, and can be extended with further mechanisms.
+4. **The installer entry.** A dedicated boot entry lets the user boot an
+   existing image, repartition the stick, or download systems from the catalog —
+   at every boot, and under the user's control.
+5. **The catalog is a flake module.** The initrd evaluates the current upstream
+   flake to reach it.

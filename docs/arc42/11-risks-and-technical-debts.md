@@ -1,48 +1,18 @@
 # Risks and Technical Debts {#section-technical-risks}
 
-:::::::::::: sidebar
-::: title
-:::
+## Technical Debts {#_technical_debts}
 
-:::: formalpara
-::: title
-Contents
-:::
+| Debt | Reason | Consequence |
+| --- | --- | --- |
+| A separate solution for repartitioning on the device | disko does not cover it | it has to be maintained alongside disko |
 
-A list of identified technical risks or technical debts, ordered by
-priority
-::::
+## Current State {#_current_state}
 
-:::: formalpara
-::: title
-Motivation
-:::
+This is how things stand today. It is expected to change; once it has, the
+entries leave this chapter.
 
-"Risk management is project management for grown-ups" (Tim Lister,
-Atlantic Systems Guild.)
-::::
-
-This should be your motto for systematic detection and evaluation of
-risks and technical debts in the architecture, which will be needed by
-management stakeholders (e.g. project managers, product owners) as part
-of the overall risk analysis and measurement planning.
-
-:::: formalpara
-::: title
-Form
-:::
-
-List of risks and/or technical debts, probably including suggested
-measures to minimize, mitigate or avoid risks or reduce technical debts.
-::::
-
-:::: formalpara
-::: title
-Further Information
-:::
-
-See [Risks and Technical Debt](https://docs.arc42.org/section-11/) in
-the arc42 documentation.
-::::
-::::::::::::
-
+| Item | Today |
+| --- | --- |
+| Initrd service | A half-finished Bash proof of concept. |
+| Building the images | Requires an installed NixOS system. |
+| ZFS pool in the image | An experiment; it belongs to yoloOS and nixos-genode-hybrid. |

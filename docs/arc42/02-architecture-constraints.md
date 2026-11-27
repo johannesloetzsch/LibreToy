@@ -1,48 +1,29 @@
 # Architecture Constraints {#section-architecture-constraints}
 
-:::::::::::: sidebar
-::: title
-:::
+## Technical Constraints {#_technical_constraints}
 
-:::: formalpara
-::: title
-Contents
-:::
+| Constraint | Explanation |
+| --- | --- |
+| NixOS and flakes | The system and both deliverables are Nix builds. |
+| disko at build time | Its format bounds what the JSON layer can express: one partition may take `100%`, the remaining space cannot be split proportionally. |
+| GRUB with `grub-iso-multiboot` | Bounds which images boot today; further mechanisms are planned. |
+| BIOS and UEFI | The boot layout must satisfy both. |
+| Secure Boot is disabled | The stick is not signed, and machines with Secure Boot enabled are out of scope. An own key would have to be distributed and would allow bypassing Secure Boot; disabling it is the honest way. |
+| USB mass storage as a block device | Images are written raw to the device. |
+| Linux with Nix as host for the minimal image | Writing and growing it is only supported there. |
+| Any common operating system as host for the full image | Writing needs a `dd` equivalent; the choice per system is documented. |
+| Any host can add images once the stick is flashed | The image partition is readable by common systems. |
+| ISOs are not redistributed | Only URL and hash; licensing stays with the distribution. |
 
-Any requirement that constraints software architects in their freedom of
-design and implementation decisions or decision about the development
-process. These constraints sometimes go beyond individual systems and
-are valid for whole organizations and companies.
-::::
+## Organizational Constraints {#_organizational_constraints}
 
-:::: formalpara
-::: title
-Motivation
-:::
+| Constraint | Explanation |
+| --- | --- |
+| Free software, 100 % open source | The project is a free replacement, not a wrapper around proprietary parts. |
+| Distribution through Git and CI | Hashes and signatures are published in the repository. |
 
-Architects should know exactly where they are free in their design
-decisions and where they must adhere to constraints. Constraints must
-always be dealt with; they may be negotiable, though.
-::::
+## Conventions {#_conventions}
 
-:::: formalpara
-::: title
-Form
-:::
-
-Simple tables of constraints with explanations. If needed you can
-subdivide them into technical constraints, organizational and political
-constraints and conventions (e.g. programming or versioning guidelines,
-documentation or naming conventions)
-::::
-
-:::: formalpara
-::: title
-Further Information
-:::
-
-See [Architecture Constraints](https://docs.arc42.org/section-2/) in the
-arc42 documentation.
-::::
-::::::::::::
-
+| Convention | Explanation |
+| --- | --- |
+| One NixOS module per concern, scripts as `writeShellApplication`, pinned inputs | Keeps the repository consistent and the builds reproducible. |
