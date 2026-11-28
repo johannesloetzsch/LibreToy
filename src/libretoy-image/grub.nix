@@ -1,0 +1,58 @@
+# Builds the GRUB images and the tree that goes onto the EFI system partition.
+#
+# The result contains:
+#   bios/boot.img  - 512 bytes, of which the first 440 go into the MBR
+#   bios/core.img  - the BIOS core image, placed into the BIOS boot partition
+#   esp/           - EFI/BOOT/BOOTX64.EFI, grub/grub.cfg and the module trees
+{ pkgs }:
+{
+  grubConfig,
+  filesystems ? [ ],
+  extraModules ? [ ],
+}:
+let
+  inherit (pkgs) lib;
+
+  # GRUB names: vfat is `fat`, ext2/3/4 share `ext2`.
+  fsModule = fs:
+    if fs == "vfat" then "fat"
+    else if fs == "ext2" || fs == "ext4" then "ext2"
+    else fs;
+  derivedModules = lib.unique (map fsModule filesystems);
+
+  # `search_fs_file` is needed by the `search --file` in early.cfg.
+  baseBios = [ "biosdisk" "part_gpt" "fat" "normal" "configfile" "search" "search_fs_file" ];
+  baseEfi = [ "disk" "part_gpt" "fat" "normal" "configfile" "search" "search_fs_file" ];
+
+  biosModules = lib.unique (baseBios ++ derivedModules ++ extraModules);
+  efiModules = lib.unique (baseEfi ++ derivedModules ++ extraModules);
+
+  # Runs before any filesystem is read: find the device that holds our
+  # grub.cfg and fix the prefix, so the stick may be hd0 or hd1.
+  earlyCfg = pkgs.writeText "early.cfg" ''
+    search --no-floppy --set=root --file /grub/grub.cfg
+    set prefix=($root)/grub
+  '';
+
+  grubCfg = pkgs.writeText "grub.cfg" grubConfig;
+in
+pkgs.runCommand "libretoy-grub" { } ''
+  mkdir -p $out/bios $out/esp/EFI/BOOT $out/esp/grub/i386-pc $out/esp/grub/x86_64-efi
+
+  ${pkgs.grub2}/bin/grub-mkimage -O i386-pc -p /grub -c ${earlyCfg} \
+    -d ${pkgs.grub2}/lib/grub/i386-pc -o $out/bios/core.img \
+    ${lib.concatStringsSep " " biosModules}
+
+  ${pkgs.grub2_efi}/bin/grub-mkimage -O x86_64-efi -p /grub -c ${earlyCfg} \
+    -d ${pkgs.grub2_efi}/lib/grub/x86_64-efi -o $out/esp/EFI/BOOT/BOOTX64.EFI \
+    ${lib.concatStringsSep " " efiModules}
+
+  cp ${pkgs.grub2}/lib/grub/i386-pc/boot.img $out/bios/boot.img
+
+  # GRUB loads the remaining modules from $prefix at runtime. The .lst files
+  # tell it which commands and dependencies exist.
+  cp ${pkgs.grub2}/lib/grub/i386-pc/*.mod ${pkgs.grub2}/lib/grub/i386-pc/*.lst $out/esp/grub/i386-pc/
+  cp ${pkgs.grub2_efi}/lib/grub/x86_64-efi/*.mod ${pkgs.grub2_efi}/lib/grub/x86_64-efi/*.lst $out/esp/grub/x86_64-efi/
+
+  cp ${grubCfg} $out/esp/grub/grub.cfg
+''

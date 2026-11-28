@@ -1,0 +1,51 @@
+# Generates the GRUB theme. The title shows name, variant and version, so the
+# release information lives in exactly one place: the image options.
+{ pkgs }:
+{
+  name,
+  variant,
+  version,
+  logo,
+}:
+{
+  tree = pkgs.runCommand "libretoy-theme" { } ''
+    mkdir -p $out/grub/fonts
+
+    cat > $out/grub/theme.txt <<'EOF'
+    title-text: "${name} ${variant} ${version}"
+    title-font: "Unifont Regular 16"
+    title-color: "#ffffff"
+    desktop-image: "logo.png"
+    desktop-color: "#000000"
+    terminal-font: "Unifont Regular 16"
+    + boot_menu {
+      left = 15%
+      top = 25%
+      width = 70%
+      height = 60%
+      item_font = "Unifont Regular 16"
+      item_height = 24
+      item_spacing = 8
+      item_color = "#cccccc"
+      selected_item_color = "#ffffff"
+    }
+    EOF
+
+    cp ${logo} $out/grub/logo.png
+    cp ${pkgs.grub2}/share/grub/unicode.pf2 $out/grub/fonts/
+  '';
+
+  # Prepended to grub.cfg: switch to the graphical terminal and load the theme.
+  # A menu that needs the serial console can replace the output afterwards with
+  # `terminal_output serial`.
+  prologue = ''
+    insmod all_video
+    insmod gfxterm
+    insmod gfxmenu
+    insmod font
+    insmod png
+    loadfont ($root)/grub/fonts/unicode.pf2
+    set theme=($root)/grub/theme.txt
+    terminal_output gfxterm
+  '';
+}

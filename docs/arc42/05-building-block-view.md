@@ -9,7 +9,7 @@
 | `libretoy-dd` | Writes an image to the device and grows the minimal image to the device size from the host. |
 | `libretoy-repartition` | Repartitions the stick on the device. |
 | `modules/images` | Holds the image catalog (URL and hash) and places images on the stick. |
-| `modules/initrd` | The installer: boots, repartitions, downloads images, evaluates flakes. |
+| Installer | Boots, repartitions, downloads images, evaluates flakes. Shipped as kernel and initrd, or as an ISO image. |
 | Deliverables | The minimal image and the full image. |
 
 <!-- Level 2 follows when the building blocks are specified. -->

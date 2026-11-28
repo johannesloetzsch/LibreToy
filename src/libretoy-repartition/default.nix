@@ -69,7 +69,7 @@ in
           trace resize2fs "$DEVICE_PART"
           trace tune2fs -L "$NAME" "$DEVICE_PART"
         elif [ "$FORMAT" = "vfat" ]; then
-          trace fatresize -s max "$DEVICE_PART" || true
+          trace fatresize -s max "$DEVICE_PART"
           trace fatlabel "$DEVICE_PART" "$NAME"
         else
           echo "TODO: Implement resizing of $FORMAT."
