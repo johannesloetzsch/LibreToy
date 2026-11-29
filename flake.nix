@@ -13,7 +13,7 @@
     {
       packages.${system} = {
         image-minimal = mkLibreToyImage [
-          ./modules/bootloader/grub/isoboot/grub-iso-multiboot.nix
+          ./modules/bootloader/grub/isoboot/grub-iso-multiboot
           { libretoy.image = {
               version = version;
               variant = "minimal";
@@ -21,6 +21,20 @@
            }
         ];
         default = self.packages.${system}.image-minimal;
+
+        # The patched GRUB alone. Building it is the expensive part of an image
+        # build, so it can be pinned as a gc-root and reused:
+        #   nix build .#grub-patched --out-link .tmp/roots/grub-patched
+        grub-patched =
+          let
+            grubPatched = import ./modules/bootloader/grub/isoboot/grub-iso-multiboot/patched-grub.nix {
+              inherit pkgs;
+            };
+          in
+          pkgs.linkFarm "grub-patched" [
+            { name = "grub2"; path = grubPatched.grub2; }
+            { name = "grub2_efi"; path = grubPatched.grub2_efi; }
+          ];
       };
 
       checks.${system} = import ./checks {

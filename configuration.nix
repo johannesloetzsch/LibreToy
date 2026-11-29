@@ -5,7 +5,7 @@
 
   imports = [
     ./modules/bootloader/grub
-    ./modules/bootloader/grub/isoboot/grub-iso-multiboot.nix
+    ./modules/bootloader/grub/isoboot/grub-iso-multiboot
     ./modules/initrd
     ./modules/images
     ./modules/nix

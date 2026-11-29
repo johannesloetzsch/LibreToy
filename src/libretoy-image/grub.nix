@@ -4,6 +4,14 @@
 #   bios/boot.img  - 512 bytes, of which the first 440 go into the MBR
 #   bios/core.img  - the BIOS core image, placed into the BIOS boot partition
 #   esp/           - EFI/BOOT/BOOTX64.EFI, grub/grub.cfg and the module trees
+#
+# GRUB is patched with the one-line change from grub-iso-multiboot
+# (https://github.com/mpolitzer/grub-iso-multiboot,
+# modules/bootloader/grub/isoboot/grub-iso-multiboot/): the syslinux parser
+# appends `$linux_extra` to every `linux` line it generates. That is the clean
+# channel for isolinux/syslinux ISOs and makes the `iso_path` hack unnecessary,
+# where kernel arguments are smuggled through a variable that the foreign
+# config happens to interpolate unquoted.
 { pkgs }:
 {
   grubConfig,
@@ -35,24 +43,31 @@ let
   '';
 
   grubCfg = pkgs.writeText "grub.cfg" grubConfig;
+
+  # Both GRUB variants carry the `linux_extra` patch; see patched-grub.nix,
+  # which lives next to the patch itself.
+  grubPatched = import ../../modules/bootloader/grub/isoboot/grub-iso-multiboot/patched-grub.nix {
+    inherit pkgs;
+  };
+  inherit (grubPatched) grub2 grub2_efi;
 in
 pkgs.runCommand "libretoy-grub" { } ''
   mkdir -p $out/bios $out/esp/EFI/BOOT $out/esp/grub/i386-pc $out/esp/grub/x86_64-efi
 
-  ${pkgs.grub2}/bin/grub-mkimage -O i386-pc -p /grub -c ${earlyCfg} \
-    -d ${pkgs.grub2}/lib/grub/i386-pc -o $out/bios/core.img \
+  ${grub2}/bin/grub-mkimage -O i386-pc -p /grub -c ${earlyCfg} \
+    -d ${grub2}/lib/grub/i386-pc -o $out/bios/core.img \
     ${lib.concatStringsSep " " biosModules}
 
-  ${pkgs.grub2_efi}/bin/grub-mkimage -O x86_64-efi -p /grub -c ${earlyCfg} \
-    -d ${pkgs.grub2_efi}/lib/grub/x86_64-efi -o $out/esp/EFI/BOOT/BOOTX64.EFI \
+  ${grub2_efi}/bin/grub-mkimage -O x86_64-efi -p /grub -c ${earlyCfg} \
+    -d ${grub2_efi}/lib/grub/x86_64-efi -o $out/esp/EFI/BOOT/BOOTX64.EFI \
     ${lib.concatStringsSep " " efiModules}
 
-  cp ${pkgs.grub2}/lib/grub/i386-pc/boot.img $out/bios/boot.img
+  cp ${grub2}/lib/grub/i386-pc/boot.img $out/bios/boot.img
 
   # GRUB loads the remaining modules from $prefix at runtime. The .lst files
   # tell it which commands and dependencies exist.
-  cp ${pkgs.grub2}/lib/grub/i386-pc/*.mod ${pkgs.grub2}/lib/grub/i386-pc/*.lst $out/esp/grub/i386-pc/
-  cp ${pkgs.grub2_efi}/lib/grub/x86_64-efi/*.mod ${pkgs.grub2_efi}/lib/grub/x86_64-efi/*.lst $out/esp/grub/x86_64-efi/
+  cp ${grub2}/lib/grub/i386-pc/*.mod ${grub2}/lib/grub/i386-pc/*.lst $out/esp/grub/i386-pc/
+  cp ${grub2_efi}/lib/grub/x86_64-efi/*.mod ${grub2_efi}/lib/grub/x86_64-efi/*.lst $out/esp/grub/x86_64-efi/
 
   cp ${grubCfg} $out/esp/grub/grub.cfg
 ''

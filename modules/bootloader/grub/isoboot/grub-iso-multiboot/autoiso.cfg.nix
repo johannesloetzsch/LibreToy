@@ -1,0 +1,183 @@
+# grub-iso-multiboot's autoiso.cfg as a GRUB payload.
+#
+# Upstream: https://github.com/mpolitzer/grub-iso-multiboot
+#           boot/grub/script/autoiso.cfg @ cd01b5c066080ab821d50bfbd61a568f3dc2a68f
+# License:  GNU GPL version 2, see ./LICENSE and ./README.md.
+#
+# This file evaluates to the script itself, so it can be inspected without
+# building anything:
+#
+#   nix eval --raw --impure --expr 'import ./modules/bootloader/grub/isoboot/grub-iso-multiboot/autoiso.cfg.nix'
+#
+# The body below is upstream except for the line marked "libretoy:". Because
+# this is a Nix string, every `${...}` of the script is written as `''${...}`;
+# the only other difference against upstream is that escaping.
+''
+  # Copyright (C) 2023  Marcelo Politzer Couto
+  # Copyright (C) 2010  Free Software Foundation, Inc.
+  #
+  # GRUB is free software: you can redistribute it and/or modify
+  # it under the terms of the GNU General Public License as published by
+  # the Free Software Foundation, either version 3 of the License, or
+  # (at your option) any later version.
+  #
+  # GRUB is distributed in the hope that it will be useful,
+  # but WITHOUT ANY WARRANTY; without even the implied warranty of
+  # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  # GNU General Public License for more details.
+  #
+  # You should have received a copy of the GNU General Public License
+  # along with GRUB.  If not, see <http://www.gnu.org/licenses/>.
+
+  # ---
+  # Vendored from grub-iso-multiboot (https://github.com/mpolitzer/grub-iso-multiboot),
+  # boot/grub/script/autoiso.cfg @ cd01b5c066080ab821d50bfbd61a568f3dc2a68f.
+  # Upstream LICENSE: GNU GPL version 2 (see ./LICENSE). The GRUB header above
+  # is inherited from GRUB and names GPL-3.0-or-later; it is kept verbatim.
+  # Local changes are marked "libretoy:".
+  # ---
+
+  # NOTE: iso_path sometimes has a special meaning to the next stage of the boot.
+
+  function pathname { regexp -s 2:"$2" '^(\(.*\))/*(/.*)$' "$1"; }
+  function devname  { regexp -s "$2" '^(\(.*\)).*$' "$1"; }
+
+  function isolinux_iso_entry {
+      realdev="$1"
+      iso_path="$2"
+      loopdev="$3"
+
+      if test -f /boot/isolinux/isolinux.cfg; then
+          cfgpath=/boot/isolinux/isolinux.cfg
+      elif test -f /syslinux/syslinux.cfg; then
+          cfgpath=/syslinux/syslinux.cfg
+      elif test -f /isolinux/isolinux.cfg; then
+          cfgpath=/isolinux/isolinux.cfg
+      elif test -f /boot/x86_64/loader/isolinux.cfg; then
+          cfgpath=/boot/x86_64/loader/isolinux.cfg
+      else
+          return 1;
+      fi
+
+      echo isolinux based $iso_path: yes
+      probe -s label -l $realdev
+      menuentry "''${indent}''${iso_path} (isolinux)" "$realdev" "$iso_path" "$cfgpath" {
+          set device="$2"
+          set iso_path="$3"
+          set cfgpath="$4"
+
+          probe -s rootuuid -u $device
+          loopback loop "''${device}''${iso_path}"
+          set root=(loop)
+
+          # this flag requires a hacked grub!!
+
+          # language settings
+          # libretoy: append the inherited linux_extra instead of replacing it,
+          # so the arguments from libretoy.image.bootloader reach the kernel.
+          set linux_extra="$langset $linux_extra"
+
+          # arch based
+          set linux_extra="''${linux_extra} img_dev=/dev/disk/by-uuid/$rootuuid img_loop=$iso_path earlymodules=loop"
+
+          # gentoo based
+          set linux_extra="''${linux_extra} isofrom=$iso_path"
+
+          # ubuntu based, fedora, opensuse, rosa
+          set linux_extra="''${linux_extra} iso-scan/filename=$iso_path"
+
+          # antiX based
+          set linux_extra="''${linux_extra} from=all fromiso=$iso_path"
+
+          # Grml Live Linux
+          set linux_extra="''${linux_extra} findiso=$iso_path"
+
+          # sysrcd
+          set linux_extra="''${linux_extra} isoloop=$iso_path"
+
+          # MagOS Linux (UIRD)
+          set linux_extra="''${linux_extra} uird.from=''${iso_path},/MagOS uird.force scantimeout=3"
+
+          # TODO: SUSE based
+          set linux_extra="''${linux_extra} isofrom_device=/dev/disk/by-uuid/$rootuuid isofrom_system=$iso_path"
+
+          # others?
+          set linux_extra="''${linux_extra} isoboot=$iso_path"
+
+          export linux_extra
+          syslinux_configfile $cfgpath
+      }
+      return 0
+  }
+
+  function loopback_iso_entry {
+      realdev="$1"
+      iso_path="$2"
+      loopdev="$3"
+
+      if test -f /boot/grub/loopback.cfg; then
+          cfgpath=/boot/grub/loopback.cfg
+      elif test -f /grub/loopback.cfg; then
+          cfgpath=/grub/loopback.cfg
+      else
+          return 1
+      fi
+
+      echo loopback.cfg $iso_path: yes
+      menuentry "''${indent}''${iso_path} (loopback)" "$realdev" "$iso_path" "$cfgpath" {
+          set device="$2"
+          set iso_path="$3"
+          set cfgpath="$4"
+
+          loopback loop "''${device}''${iso_path}"
+          set root=(loop)
+
+          probe -s rootuuid -u $device
+          export iso_path
+
+          configfile $cfgpath
+          loopback -d loop
+      }
+      return 0
+  }
+
+  function scan_isos {
+      isodirs="$1"
+
+      echo "scanning ..."
+      for dev in (*); do
+          for dir in $isodirs; do
+              for file in ''${dev}''${dir}/*.iso ''${dev}''${dir}/*.ISO; do
+                  if ! test -f "$file"; then continue; fi
+
+                  pathname $file iso_path
+
+                  if ! loopback loopdev_scan "$file"; then continue; fi
+                  saved_root=$root
+                  set root=(loopdev_scan)
+
+                  if false; then true;
+                  elif loopback_iso_entry $dev $iso_path (loopdev_scan); then true;
+                  elif isolinux_iso_entry $dev $iso_path (loopdev_scan); then true;
+                  else true; fi
+
+                  set root=$saved_root
+                  loopback -d loopdev_scan
+              done
+          done
+      done
+      return 0
+  }
+
+  insmod part_gpt
+  insmod part_msdos
+  insmod regexp
+
+  langcode="$lang"
+
+  regexp -s langcode '(^..)' "$lang"
+  langset="lang=''${lang} debian-installer/language=''${langcode} keyboard-configuration/layoutcode?=''${langcode}"
+  indent="     " #indent for menu entries
+
+  scan_isos "$iso_dirs"
+''

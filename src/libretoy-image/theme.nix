@@ -7,6 +7,11 @@
   version,
   logo,
 }:
+let
+  # Shown in the bottom right corner of the menu. The project URL, not a
+  # per-image option: every image points to the same repository.
+  repository = "https://github.com/LibreToy";
+in
 {
   tree = pkgs.runCommand "libretoy-theme" { } ''
     mkdir -p $out/grub/fonts
@@ -28,6 +33,15 @@
       item_spacing = 8
       item_color = "#cccccc"
       selected_item_color = "#ffffff"
+    }
+    + label {
+      left = 0
+      top = 94%
+      width = 97%
+      align = "right"
+      text = "${repository}"
+      font = "Unifont Regular 16"
+      color = "#808080"
     }
     EOF
 
