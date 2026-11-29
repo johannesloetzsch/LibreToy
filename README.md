@@ -6,13 +6,13 @@ Bootable USB creator — Like Ventoy, but 100% open source
 ![logo](./docs/img/LibreToy.png)
 
 
-<a href="https://gradient.c3d2.de/organization/test/project/libretoy"><img src="https://gradient.c3d2.de/api/v1/projects/test/libretoy/badge" alt="Gradient"></a>
+<a href="https://gradient.c3d2.de/project/test/task/libretoy"><img src="https://gradient.c3d2.de/api/v1/tasks/test/libretoy/badge" alt="Gradient"></a>
 
 ## Installation
 
 ### Using prebuild bootloader (Recommended, using CI-build)
 
-1. Download [`libretoy.img`](https://gradient.c3d2.de/api/v1/projects/test/libretoy/entry-point-downloads?eval=packages.x86_64-linux.%22libretoy-bootloader%22&filename=libretoy.img)
+1. Download [`libretoy.img`](https://gradient.c3d2.de/api/v1/tasks/test/libretoy/entry-point-downloads?eval=packages.x86_64-linux.image-minimal&filename=LibreToy-minimal-0.1.0.img)
 2. Copy the image to $DEVICE (`dd if=libretoy.img of=$DEVICE bs=4M`)
 
 ### Using Nix (build from scratch)

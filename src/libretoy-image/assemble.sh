@@ -62,3 +62,8 @@ if ! sgdisk -v "$image" | grep -q "No problems found"; then
   echo "libretoy: sgdisk reports problems" >&2
   exit 1
 fi
+
+# --- build product ---------------------------------------------------------
+# Gradient (and Hydra) list downloadable artefacts from this file.
+mkdir -p "$out/nix-support"
+echo "file img $image" > "$out/nix-support/hydra-build-products"
