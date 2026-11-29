@@ -1,3 +1,4 @@
 result*
 *.raw
 .tmp/
+docs/javascripts/

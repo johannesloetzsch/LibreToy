@@ -1,5 +1,7 @@
 # Bootstrapping LibreToy and InfOS
 
+<!-- This describes the initial PoC and should be updated -->
+
 ```mermaid
 stateDiagram
   classDef bold font-weight:bold

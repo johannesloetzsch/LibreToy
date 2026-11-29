@@ -8,7 +8,7 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       mkLibreToyImage = import ./src/libretoy-image { inherit pkgs; };
-      version = "0.1.0";
+      version = "0.1.1";
     in
     {
       packages.${system} = {
@@ -22,9 +22,7 @@
         ];
         default = self.packages.${system}.image-minimal;
 
-        # The patched GRUB alone. Building it is the expensive part of an image
-        # build, so it can be pinned as a gc-root and reused:
-        #   nix build .#grub-patched --out-link .tmp/roots/grub-patched
+        # The patched GRUB alone (for gc pinning)
         grub-patched =
           let
             grubPatched = import ./modules/bootloader/grub/isoboot/grub-iso-multiboot/patched-grub.nix {
@@ -35,11 +33,29 @@
             { name = "grub2"; path = grubPatched.grub2; }
             { name = "grub2_efi"; path = grubPatched.grub2_efi; }
           ];
+
+        # The documentation site (mkdocs): nix build .#docs
+        docs = import ./docs/nix/package.nix {
+          inherit pkgs self version;
+        };
+      };
+
+      devShells.${system}.docs = import ./docs/nix/devShell.nix { inherit pkgs; };
+
+      # Parameterised entry point for the CD,
+      # so the published site knows its own URL (sitemap):
+      lib.${system}.mkDocs = siteUrl: import ./docs/nix/package.nix {
+        inherit pkgs self version siteUrl;
       };
 
       checks.${system} = import ./checks {
         inherit pkgs;
         image = self.packages.${system}.image-minimal;
+      } // {
+        docs = import ./docs/nix/check.nix {
+          inherit pkgs;
+          docs = self.packages.${system}.docs;
+        };
       };
     };
 }
