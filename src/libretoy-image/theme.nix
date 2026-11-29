@@ -20,8 +20,15 @@ in
     title-text: "${name} ${variant} ${version}"
     title-font: "Unifont Regular 16"
     title-color: "#ffffff"
-    desktop-image: "logo.png"
     desktop-color: "#000000"
+    # Fixed 768x512 (3:2); proportional needs a fixed gfxmode or a 16:9 asset.
+    + image {
+      file = "logo.png"
+      left = 25%
+      top = 20%
+      width = 768
+      height = 512
+    }
     terminal-font: "Unifont Regular 16"
     + boot_menu {
       left = 15%
@@ -41,7 +48,7 @@ in
       align = "right"
       text = "${repository}"
       font = "Unifont Regular 16"
-      color = "#808080"
+      color = "#ffffff"
     }
     EOF
 

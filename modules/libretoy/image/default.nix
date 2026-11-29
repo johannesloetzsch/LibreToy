@@ -81,23 +81,36 @@ in
 
       linuxExtra = mkOption {
         type = types.lines;
-        default = ''
-          # Serial console, so a boot is visible without a display.
-          set linux_extra="console=ttyS0,115200"
-
-          # NixOS' systemd-initrd cannot use findiso; it needs the ISO mounted
-          # before switch_root. This is the test setup: second disk, ISO at its
-          # root. It is replaced by a value derived from the catalog later.
-          set linux_extra="$linux_extra rd.systemd.mount-extra=/dev/vdb:/run/isodata"
-          set linux_extra="$linux_extra rd.systemd.mount-extra=/run/isodata/nixos.iso:/run/iso:iso9660:loop"
-        '';
+        default = "";
         description = ''
           GRUB lines that extend the `linux_extra` variable. The patched
           syslinux parser appends that variable to the kernel line of every
           ISO it boots.
 
+          These lines run while grub.cfg is parsed, before any ISO is found, so
+          they cannot use `$iso_path` or `$rootuuid`. Use `autoisoExtra` for
+          arguments that depend on the ISO.
+
           Written as GRUB and not as a list: each line is one step and may
           carry a comment, so the generated grub.cfg stays readable.
+        '';
+      };
+
+      autoisoExtra = mkOption {
+        type = types.lines;
+        default = ''
+          # NixOS' systemd-initrd cannot use findiso: it needs the ISO mounted
+          # before switch_root. Mount the partition that holds the ISO, then the
+          # ISO itself.
+          set linux_extra="$linux_extra rd.systemd.mount-extra=/dev/disk/by-uuid/$rootuuid:/run/isodata"
+          set linux_extra="$linux_extra rd.systemd.mount-extra=/run/isodata$iso_path:/run/iso:iso9660:loop"
+        '';
+        description = ''
+          GRUB lines spliced into the ISO menu entry of `autoiso.cfg`, after the
+          generic arguments. `$device`, `$iso_path` and `$rootuuid` are set
+          there, so this is the place for arguments derived from the ISO.
+
+          Rendered last, so these arguments win over the generic ones.
         '';
       };
 

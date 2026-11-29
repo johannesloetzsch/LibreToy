@@ -50,6 +50,10 @@ touching its own configuration files.
    (`set linux_extra="$langset $linux_extra"`). Upstream starts from
    `$langset` only, which would discard the arguments that
    `libretoy.image.bootloader` exported before the script ran.
+3. **`autoiso.cfg.nix`** — `autoisoExtra` is spliced in just before
+   `export linux_extra`, at the only point where `$device`, `$iso_path` and
+   `$rootuuid` are known. The default mounts the ISO, because NixOS'
+   systemd-initrd cannot use `findiso`.
 
 Everything else is upstream.
 

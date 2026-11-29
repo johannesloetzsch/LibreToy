@@ -8,7 +8,7 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       mkLibreToyImage = import ./src/libretoy-image { inherit pkgs; };
-      version = "0.1.1";
+      version = "0.2.0";
     in
     {
       packages.${system} = {

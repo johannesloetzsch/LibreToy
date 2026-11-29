@@ -17,7 +17,9 @@ let
     sha256 = "sha256-mF/i8VPbOsNE7Pqeq3esIAoTaumHbSPUa5twyrGOC0s=";
   };
 
-  vendored = pkgs.writeText "autoiso.cfg" (import ./autoiso.cfg.nix);
+  vendored = pkgs.writeText "autoiso.cfg" (import ./autoiso.cfg.nix {
+    inherit (config.libretoy.image.bootloader) autoisoExtra;
+  });
 
   files = pkgs.runCommand "grub-iso-multiboot" { } ''
     mkdir -p $out/grub

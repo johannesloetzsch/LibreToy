@@ -4,14 +4,15 @@
 #           boot/grub/script/autoiso.cfg @ cd01b5c066080ab821d50bfbd61a568f3dc2a68f
 # License:  GNU GPL version 2, see ./LICENSE and ./README.md.
 #
-# This file evaluates to the script itself, so it can be inspected without
-# building anything:
+# This file evaluates to the script, with `autoisoExtra` spliced into the menu
+# entry:
 #
-#   nix eval --raw --impure --expr 'import ./modules/bootloader/grub/isoboot/grub-iso-multiboot/autoiso.cfg.nix'
+#   nix eval --raw --impure --expr \
+#     'import ./modules/bootloader/grub/isoboot/grub-iso-multiboot/autoiso.cfg.nix { }'
 #
-# The body below is upstream except for the line marked "libretoy:". Because
-# this is a Nix string, every `${...}` of the script is written as `''${...}`;
-# the only other difference against upstream is that escaping.
+# The body is upstream except for the lines marked "libretoy:". Because this is
+# a Nix string, every `${...}` of the script is written as `''${...}`.
+{ autoisoExtra ? "" }:
 ''
   # Copyright (C) 2023  Marcelo Politzer Couto
   # Copyright (C) 2010  Free Software Foundation, Inc.
@@ -103,6 +104,10 @@
 
           # others?
           set linux_extra="''${linux_extra} isoboot=$iso_path"
+
+          # libretoy: image-specific arguments that need the ISO's device and
+          # path. Last, so they win over the generic ones above.
+          ${autoisoExtra}
 
           export linux_extra
           syslinux_configfile $cfgpath
