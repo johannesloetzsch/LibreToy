@@ -11,22 +11,43 @@ repo_url: https://github.com/LibreToy/LibreToy
 repo_name: https://github.com/LibreToy
 
 nav:
-  - LibreToy: README.md
-  - Bootstrapping: docs/bootstrap.md
-  - Architecture:
-      - arc42: docs/arc42/README.md
-      - 01 Introduction and Goals: docs/arc42/01-introduction-and-goals.md
-      - 02 Architecture Constraints: docs/arc42/02-architecture-constraints.md
-      - 03 Context and Scope: docs/arc42/03-context-and-scope.md
-      - 04 Solution Strategy: docs/arc42/04-solution-strategy.md
-      - 05 Building Block View: docs/arc42/05-building-block-view.md
-      - 06 Runtime View: docs/arc42/06-runtime-view.md
-      - 07 Deployment View: docs/arc42/07-deployment-view.md
-      - 08 Cross-cutting Concepts: docs/arc42/08-cross-cutting-concepts.md
-      - 09 Architecture Decisions: docs/arc42/09-architecture-decisions.md
-      - 10 Quality Requirements: docs/arc42/10-quality-requirements.md
-      - 11 Risks and Technical Debts: docs/arc42/11-risks-and-technical-debts.md
-      - 12 Glossary: docs/arc42/12-glossary.md
+  - Usage:
+      - README.md
+      - About: docs/usage/about.md
+      - Getting Started: docs/usage/getting_started.md
+      - Installation: docs/usage/installation.md
+      - Adding Images: docs/usage/images.md
+      - Booting: docs/usage/booting.md
+      - Configuration: docs/usage/configuration.md
+  - Supported Distributions: docs/support/README.md
+      # Porting a new Image
+  - How It Works:
+      - docs/technical/README.md
+      - Booting LibreToy: docs/technical/boot-chain.md
+      - Booting from LibreToy into Images: docs/technical/boot-methods.md
+      - Minimal and Full Image: docs/technical/image-artifacts.md
+      # Modules and Options
+      #   libretoy.image
+      #   libretoy.image.partitions
+      #   libretoy.image.bootloader
+      #     linux_extra
+      #     autoisoExtra
+  - Contributing:
+      - docs/contributing/README.md
+      - Architecture:
+          - arc42: docs/arc42/README.md
+          - 01 Introduction and Goals: docs/arc42/01-introduction-and-goals.md
+          - 02 Architecture Constraints: docs/arc42/02-architecture-constraints.md
+          - 03 Context and Scope: docs/arc42/03-context-and-scope.md
+          - 04 Solution Strategy: docs/arc42/04-solution-strategy.md
+          - 05 Building Block View: docs/arc42/05-building-block-view.md
+          - 06 Runtime View: docs/arc42/06-runtime-view.md
+          - 07 Deployment View: docs/arc42/07-deployment-view.md
+          - 08 Cross-cutting Concepts: docs/arc42/08-cross-cutting-concepts.md
+          - 09 Architecture Decisions: docs/arc42/09-architecture-decisions.md
+          - 10 Quality Requirements: docs/arc42/10-quality-requirements.md
+          - 11 Risks and Technical Debts: docs/arc42/11-risks-and-technical-debts.md
+          - 12 Glossary: docs/arc42/12-glossary.md
 
 theme:
   name: material
@@ -61,6 +82,7 @@ extra_javascript:
 
 markdown_extensions:
   - admonition
+  - pymdownx.details
   - attr_list
   - def_list
   - footnotes
@@ -92,3 +114,9 @@ exclude_docs: |
   src
   docs/mkdocs.yml
   docs/nix
+
+# Pages that exist as stubs but have no nav entry yet. Remove a line as soon as
+# the page is uncommented in the nav above.
+not_in_nav: |
+  docs/technical/boot-chain.md
+  docs/technical/boot-methods.md

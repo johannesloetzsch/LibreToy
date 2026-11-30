@@ -1,6 +1,6 @@
-# Bootstrapping LibreToy and InfOS
+# Minimal and Full Image 
 
-<!-- This describes the initial PoC and should be updated -->
+> *This describes the initial PoC and will be updated*
 
 ```mermaid
 stateDiagram
