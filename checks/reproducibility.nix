@@ -7,8 +7,8 @@ let
 in
 {
   image-reproducibility = pkgs.runCommand "image-reproducibility" { } ''
-    a=$(sha256sum ${image}/*.img | cut -d' ' -f1)
-    b=$(sha256sum ${second}/*.img | cut -d' ' -f1)
+    a=$(sha256sum ${image}/LibreToy-minimal.img | cut -d' ' -f1)
+    b=$(sha256sum ${second}/LibreToy-minimal.img | cut -d' ' -f1)
     if [ "$a" != "$b" ]; then
       echo "image differs between two builds:" >&2
       echo "  $a" >&2

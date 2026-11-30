@@ -69,6 +69,8 @@ pkgs.runCommand seed {
   grubDir = grub;
   fsDir = fsImages;
   imageName = seed;
+  # Version-free alias for links that must survive releases; see assemble.sh.
+  stableName = "${config.name}-${config.variant}";
   SOURCE_DATE_EPOCH = toString config.sourceDateEpoch;
 } ''
   bash ${./assemble.sh}

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Assembles the image: GPT, filesystems, then the BIOS boot chain.
-# Expects layoutJson, grubDir, fsDir, imageName and SOURCE_DATE_EPOCH.
+# Expects layoutJson, grubDir, fsDir, imageName, stableName and
+# SOURCE_DATE_EPOCH.
 set -euo pipefail
 export TZ=UTC
 
 image="$out/$imageName.img"
+stable="$out/$stableName.img"
 mkdir -p "$out"
 truncate -s "$(jq -r '.imageSize' "$layoutJson")" "$image"
 
@@ -64,6 +66,10 @@ if ! sgdisk -v "$image" | grep -q "No problems found"; then
 fi
 
 # --- build product ---------------------------------------------------------
+# The stable name is a hard link: the store holds the bytes once, and the
+# artefact is still a plain file (no symlink to resolve).
+ln "$image" "$stable"
+
 # Gradient (and Hydra) list downloadable artefacts from this file.
 mkdir -p "$out/nix-support"
-echo "file img $image" > "$out/nix-support/hydra-build-products"
+printf 'file img %s\nfile img %s\n' "$image" "$stable" > "$out/nix-support/hydra-build-products"

@@ -25,7 +25,7 @@ let
   boot = name: prelude: qemuArgs: pkgs.runCommand name {
     nativeBuildInputs = with pkgs; [ qemu coreutils gnugrep ];
   } ''
-    img="$(echo ${image}/*.img)"
+    img="${image}/LibreToy-boot-test.img"
     cp "$img" disk.img
     chmod u+w disk.img
     ${prelude}

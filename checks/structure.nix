@@ -4,7 +4,7 @@
   image-structure = pkgs.runCommand "image-structure" {
     nativeBuildInputs = with pkgs; [ gptfdisk mtools coreutils gnugrep ];
   } ''
-    img="$(echo ${image}/*.img)"
+    img="$(echo ${image}/LibreToy-minimal-*.img)"
     case "$(basename "$img")" in
       LibreToy-minimal-*.img) ;;
       *) echo "unexpected image file name: $(basename "$img")" >&2; exit 1 ;;
