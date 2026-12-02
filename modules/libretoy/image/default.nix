@@ -178,6 +178,8 @@ in
     };
     ESP = {
       type = lib.mkDefault "EF00";
+      # Below 32 MiB the ESP is FAT16: support for it is required for removable
+      # media; some old firmware, e.g. Windows 7 UEFI, reads FAT32 only.
       size = lib.mkDefault (100 * 1024 * 1024);
       filesystem.type = lib.mkDefault "vfat";
     };

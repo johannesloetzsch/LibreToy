@@ -17,6 +17,8 @@
           { libretoy.image = {
               version = version;
               variant = "minimal";
+              # Must grow when GRUB modules are added (e.g. for another filesystem).
+              partitions.ESP.size = 13 * 1024 * 1024;
             };
            }
         ];
@@ -41,6 +43,16 @@
       };
 
       devShells.${system}.docs = import ./docs/nix/devShell.nix { inherit pkgs; };
+
+      # Entry points for other projects. The builder
+      # imports the image module itself, so a consumer only passes the modules
+      # that add functionality, such as the GRUB menu.
+      lib.mkLibreToyImage = import ./src/libretoy-image;
+
+      modules = {
+        image = ./modules/libretoy/image;
+        grubIsoMultiboot = ./modules/bootloader/grub/isoboot/grub-iso-multiboot;
+      };
 
       # Parameterised entry point for the CD,
       # so the published site knows its own URL (sitemap):

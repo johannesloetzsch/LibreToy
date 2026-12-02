@@ -10,8 +10,8 @@ end with a stick that boots images.
 | Full | bootloader, kernel and initrd | write the image, boot it, choose what to load |
 | Minimal | bootloader only | write the image, extend it to the size of the stick, copy images |
 
-[Minimal and Full Image](../technical/image-artifacts.md) describes what the two
-variants contain and how they are built.
+[Minimal and Full Image](../technical/image-artifacts.md#which-variant-to-use)
+explains which variant to use and what the two contain.
 
 ## Full Image
 
@@ -90,9 +90,9 @@ Both ways end with `IMG` pointing at the file that the next step writes.
 
 #### Write the image
 
-`dd` copies the image onto the device. The image is about 100 MiB, so this
-takes a few seconds. `conv=fsync` keeps `dd` from returning before the data has
-reached the stick.
+`dd` copies the image onto the device. image-minimal is tiny (~16 MiB), so
+downloading and writing are very quick. `conv=fsync` keeps `dd` from returning
+before the data has reached the stick.
 
 ```bash
 sudo dd if="$IMG" of="$DEVICE" bs=4M status=progress conv=fsync
@@ -127,8 +127,8 @@ sudo sgdisk -e "$DEVICE"
     The operation has completed successfully.
 
     $ sudo sgdisk -v "$DEVICE"
-    No problems found. 122673085 free sectors (58.5 GiB) available in 2
-    segments, the largest of which is 122671071 (58.5 GiB) in size.
+    No problems found. 122851261 free sectors (58.6 GiB) available in 2
+    segments, the largest of which is 122849247 (58.6 GiB) in size.
     ```
 
     The numbers are from a 58.6 GiB stick; only the free space differs between
@@ -148,22 +148,33 @@ sudo sgdisk -p "$DEVICE"
     $ sudo sgdisk -p "$DEVICE"
     Number  Start (sector)    End (sector)  Size       Code  Name
        1            2048            4095   1024.0 KiB  EF02  BBP
-       2            4096          208895   100.0 MiB   EF00  ESP
+       2            4096           30719   13.0 MiB    EF00  ESP
     ```
 
 The first two rows are the same on every stick, because the image defines them:
-a 1 MiB *BIOS boot partition* (`BBP`) and a 100 MiB *EFI system partition*
+a 1 MiB *BIOS boot partition* (`BBP`) and a 13 MiB *EFI system partition*
 (`ESP`, the small FAT partition that carries the bootloader). Everything behind
-sector 208895 is free.
+sector 30719 is free.
 
-The new partition starts one sector behind the ESP:
+The new partition starts one sector behind the ESP. Read that sector from the
+table:
 
 ```bash
-START_SECTOR=208896
+# Start sector = end sector of the ESP + 1
+START_SECTOR=$(($(sudo sgdisk -p "$DEVICE" | awk '$6 == "EF00" { print $3 + 1 }')))
 ```
 
-The number follows the size of the ESP. If the minimal image changes, read the
-end sector from the table above and add one — do not keep 208896 by habit.
+Nothing to adjust when the image changes. The same number, computed from the
+partition sizes instead of the table, is a cross-check that the table was read
+correctly:
+
+```bash
+# 1 MiB before the partitions + 1 MiB BBP + 13 MiB ESP, in 512-byte sectors
+$(( (1024 + 1024 + 13 * 1024) * 1024 / 512 ))   # 30720
+```
+
+Both print 30720 in our example. If they disagree, the ESP of the image on the stick has a
+different size than the one used here.
 
 #### Create and format the data partition
 
@@ -191,8 +202,8 @@ filesystem that firmware and GRUB read without extra drivers.
     $ sudo sgdisk -p "$DEVICE"
     Number  Start (sector)    End (sector)  Size       Code  Name
        1            2048            4095   1024.0 KiB  EF02  BBP
-       2            4096          208895   100.0 MiB   EF00  ESP
-       3          208896       122879966   58.5 GiB    8300  LibreToy-VFAT
+       2            4096           30719   13.0 MiB    EF00  ESP
+       3           30720       122879966   58.6 GiB    8300  LibreToy-VFAT
 
     $ sudo mkfs.vfat -n "$FS_LABEL" "${DEVICE}${PART}"
     mkfs.fat 4.2 (2021-01-31)

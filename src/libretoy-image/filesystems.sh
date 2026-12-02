@@ -73,7 +73,9 @@ mkfs_partition() {
   case "$type" in
     vfat)
       # FAT has no UUID; the 32-bit volume id keeps builds reproducible.
-      mkfs.fat -F 32 -n "$label" --invariant -i "${uuid:0:8}" "$img" > /dev/null
+      # The type follows the size: mkfs.fat derives FAT16 or FAT32 from the
+      # cluster count, as the FAT specification defines.
+      mkfs.fat -n "$label" --invariant -i "${uuid:0:8}" "$img" > /dev/null
       fill_vfat "$img" "$tree"
       ;;
     ext2 | ext4)

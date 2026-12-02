@@ -19,6 +19,7 @@ nav:
       - Adding Images: docs/usage/images.md
       - Booting: docs/usage/booting.md
       - Configuration: docs/usage/configuration.md
+      - Changelog: CHANGELOG.md
   - Supported Distributions: docs/support/README.md
       # Porting a new Image
   - How It Works:
@@ -79,6 +80,10 @@ theme:
 # Loaded by the custom fence below: the `mermaid` code blocks become diagrams.
 extra_javascript:
   - docs/javascripts/mermaid.min.js
+
+# Matches Mermaid subgraph fills to the page background.
+extra_css:
+  - docs/stylesheets/mermaid.css
 
 markdown_extensions:
   - admonition

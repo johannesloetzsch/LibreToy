@@ -20,7 +20,7 @@ let
   expected =
     [
       "index.html"
-      "docs/bootstrap/index.html"
+      "docs/technical/image-artifacts/index.html"
       "docs/arc42/index.html"
     ]
     ++ map (n: "docs/arc42/${n}/index.html") arc42;
@@ -60,8 +60,8 @@ pkgs.runCommand "libretoy-docs-check" { } ''
   fi
 
   # ... and the custom fence must turn a ```mermaid block into a diagram.
-  if ! grep -q 'class="mermaid"' ${docs}/docs/bootstrap/index.html; then
-    echo "mermaid diagram did not render in bootstrap" >&2
+  if ! grep -q 'class="mermaid"' ${docs}/docs/technical/image-artifacts/index.html; then
+    echo "mermaid diagram did not render in image-artifacts" >&2
     exit 1
   fi
 

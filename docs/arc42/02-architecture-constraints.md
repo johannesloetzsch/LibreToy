@@ -5,7 +5,6 @@
 | Constraint | Explanation |
 | --- | --- |
 | NixOS and flakes | The system and both deliverables are Nix builds. |
-| disko at build time | Its format bounds what the JSON layer can express: one partition may take `100%`, the remaining space cannot be split proportionally. |
 | GRUB with `grub-iso-multiboot` | Bounds which images boot today; further mechanisms are planned. |
 | BIOS and UEFI | The boot layout must satisfy both. |
 | Secure Boot is disabled | The stick is not signed, and machines with Secure Boot enabled are out of scope. An own key would have to be distributed and would allow bypassing Secure Boot; disabling it is the honest way. |
