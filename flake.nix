@@ -1,5 +1,5 @@
 {
-  description = "LibreToy — a reproducible bootloader for images on USB sticks";
+  description = "Generic multiboot USB builder: mkLibreToyImage, configured through the config.libretoy module options";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

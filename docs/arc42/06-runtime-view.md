@@ -2,7 +2,7 @@
 
 ## Build a deliverable {#_build_a_deliverable}
 
-1. The user writes the declarative JSON configuration, or starts from a shipped template.
+1. The user writes the declarative JSON configuration, or starts from a shipped template. The configuration may later be generated through a web interface.
 2. The disko module turns it into the partitioning plan.
 3. disko builds the image; the bootloader configuration and the catalog images are placed on it.
 
@@ -38,3 +38,5 @@
    1. repartition the stick according to the JSON configuration on the stick,
    2. download an image from the catalog by URL and hash, or
    3. evaluate the current upstream flake and set up a NixOS system.
+
+A TUI is the desired interface for these options in a later version.

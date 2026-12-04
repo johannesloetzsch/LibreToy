@@ -3,9 +3,16 @@
 Notable changes per release. Each entry says what changed for the people who use
 a stick, and whether updating is worth it.
 
-## 0.2.0
+## 0.3.0 {#v0-3-0}
 
-### Added
+### Added {#v0-3-0-added}
+
+- **Minimal user documentation** finished: a guided path from a fresh stick to
+  booting images — installation, adding images, booting and configuration.
+
+## 0.2.0 {#v0-2-0}
+
+### Added {#v0-2-0-added}
 
 - support for **NIXOS** live-images and other **systemd-boot** based images:
   The patched syslinux parser passes `$linux_extra` through to syslinux and
@@ -18,15 +25,15 @@ a stick, and whether updating is worth it.
   both `LibreToy-minimal.img` and `LibreToy-minimal-<version>.img`, so download
   links can use the stable name and stay valid across releases.
 
-### Updating
+### Updating {#v0-2-0-updating}
 
 Nothing breaks. A stick written with 0.1.0 keeps working; rewriting it only
 brings systemd-boot support with the new option it required and the additional
 stable file name for build artifacts.
 
-## 0.1.0
+## 0.1.0 {#v0-1-0}
 
-### Changed
+### Changed {#v0-1-0-changed}
 
 - **`mkLibreToyImage` replaces disko as the builder.** The image is computed from
   the declarative configuration — partition table, filesystems, bootloader. It
@@ -35,7 +42,7 @@ stable file name for build artifacts.
   dependency left.
 - **The boot menu shows the name, variant and version** of the image it started.
 
-### Removed (breaking)
+### Removed (breaking) {#v0-1-0-removed-breaking}
 
 - **image-full is not built any more.** The pre-v0.1.0 proof of concept shipped a
   second variant with kernel, initrd and `libretoy-live`, which prepared the
@@ -45,7 +52,7 @@ stable file name for build artifacts.
   They will return in a planned future release together with a clean
   `libretoy-live`.
 
-### Updating
+### Updating {#v0-1-0-updating}
 
 A stick written with 0.1.0 or later works as before. If you used the proof of
 concept and relied on `libretoy-live` or on `libretoy-dd`, keep that stick until

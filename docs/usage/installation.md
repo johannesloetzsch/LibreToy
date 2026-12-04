@@ -37,9 +37,9 @@ people who work with Nix: they decide what goes onto the stick.
 A maintained script will do the steps below in one call. Until it exists, the
 manual way is:
 
-<!-- TODO: `libretoy-dd` performs exactly these steps; it is sketched as
-`nix run .#libretoy-dd $DEVICE` in README.md and still commented out there.
-Link it here once it works. -->
+<!-- TODO: `libretoy-flash` will perform exactly these steps. Its interface is
+still undecided, so there is no command to show yet; the sketch in README.md is
+outdated. Link it here once it works. -->
 
 ### Step by Step
 
@@ -60,7 +60,7 @@ DEVICE=/dev/sdb
 ```
 
 Check the value once more before anything is written to it: `lsblk "$DEVICE"`
-shows the same size and model. If it shows a disk you care about, stop here.
+shows the same size and model. If it is a disk you care about, stop here.
 
 #### Get the image
 
@@ -100,8 +100,8 @@ sudo dd if="$IMG" of="$DEVICE" bs=4M status=progress conv=fsync
 
 The image was built for its own size, not for your stick. Its partition table
 therefore ends where the image ends — somewhere in the middle of the device.
-The copy at the end of that table, the *backup header*, has to be moved to the
-real end of the stick:
+The *backup header* — the copy of the partition table at the end — has to be
+moved to the real end of the stick:
 
 ```bash
 sudo sgdisk -e "$DEVICE"
@@ -164,8 +164,9 @@ table:
 START_SECTOR=$(($(sudo sgdisk -p "$DEVICE" | awk '$6 == "EF00" { print $3 + 1 }')))
 ```
 
-Nothing to adjust when the image changes. The same number, computed from the
-partition sizes instead of the table, is a cross-check that the table was read
+The command reads the value from the table, so it needs no adjustment when the
+image changes. The same number, computed from the partition sizes instead of
+the table, is a cross-check that the table was read
 correctly:
 
 ```bash
@@ -219,39 +220,9 @@ go back and check that `sgdisk -e` ended with "No problems found". If
 `/dev/sdb3` does not appear afterwards, `sudo blockdev --rereadpt "$DEVICE"`
 makes the kernel re-read the table.
 
-#### Copy the images
+## Next
 
-<!-- TODO: this section is independent of the image variant and of the
-installation method. It will move to "Adding Images", be explained in more
-detail there, and this page will only link to it. -->
+How you add images depends on the image variant. The next page describes the
+options.
 
-`ISO_DIR` is the directory on your machine that holds the images.
-
-```bash
-MOUNTPOINT=/mnt
-ISO_DIR=~/Downloads
-
-sudo mount "${DEVICE}${PART}" "$MOUNTPOINT"
-sudo mkdir -p "${MOUNTPOINT}/iso"
-sudo cp "$ISO_DIR"/*.iso "${MOUNTPOINT}/iso/"
-sync
-sudo umount "$MOUNTPOINT"
-```
-
-`/iso` is the recommended place for images; GRUB also finds them in the root of
-the partition. `/mnt` is usually free — if something is already mounted there,
-pick another empty directory. `sync` and `umount` make sure nothing is still in
-flight when the stick is unplugged.
-
-??? example "What is on the partition"
-
-    Before `umount`, the directory holds the images you copied:
-
-    ```console
-    $ ls "$MOUNTPOINT/iso"
-    debian-amd64-netinst.iso  nixos-minimal.iso
-    ```
-
-The stick is finished. It is an ordinary LibreToy stick now: it boots on BIOS
-and UEFI machines and lists the images it finds. [Booting](booting.md) describes
-that menu.
+[**Adding Images**](images.md){ .md-button }

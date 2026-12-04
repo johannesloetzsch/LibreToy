@@ -1,54 +1,73 @@
 # Adding Images
 
-<!--
-Intro: LibreToy starts images as they are; in almost all cases nothing has to be
-converted first. The one restriction that matters is the filesystem of the
-partition the image is stored on: depending on the distribution, the image may
-or may not find itself there. Details and per-distribution notes:
-support/README.md.
--->
+The following steps assume that the [installation](installation.md) was completed
+successfully.
+
+[Supported Distributions](../support/README.md) will list the tested images of
+each distribution, and which tips we have for other images.
+
+Not every image can read every filesystem: the image's initrd has to understand
+the partition it is stored on. The declarative methods take care of that and
+always use a suitable partition. With a manual copy you have to check what your
+image supports. If in doubt, use vfat: it is supported by most images, but vfat
+cannot hold a file larger than 4 GiB.
 
 ## Manual Copy
 
-<!--
-The way Ventoy users know: put the files on the stick. No catalog, no integrity
-check, works with any LibreToy stick.
--->
+You can copy images with the file manager of your operating system or from the
+command line.
 
-### From the File Browser
+### From the File Manager
+
+Open the stick's data partition and copy the images onto it. The `iso` folder is
+the recommended place; the root of the partition works as well.
 
 <!-- TODO: screenshot of the stick's data partition in a file manager. -->
 
 ### From the Command Line
 
-<!--
-The commands from usage/installation.md (mount, mkdir /iso, cp, sync, umount)
-move here; installation.md keeps a link. /iso is the recommended place, the root
-of the partition works as well.
--->
+`DEVICE` and `PART` are the stick and its data partition from the
+[installation](installation.md#create-and-format-the-data-partition).
+`ISO_DIR` is the directory on your machine that holds the images.
+
+```bash
+DEVICE=/dev/sdb   # your stick, as found in the installation
+PART=3            # the data partition
+MOUNTPOINT=/mnt
+ISO_DIR=~/Downloads
+
+sudo mount "${DEVICE}${PART}" "$MOUNTPOINT"
+sudo mkdir -p "${MOUNTPOINT}/iso"
+sudo cp "$ISO_DIR"/*.iso "${MOUNTPOINT}/iso/"
+sync
+sudo umount "$MOUNTPOINT"
+```
+
+`/iso` is the recommended place for images; GRUB also finds them in the root of
+the partition. `/mnt` is usually free — if something is already mounted there,
+pick another empty directory. `sync` and `umount` make sure nothing is still in
+flight when the stick is unplugged.
+
+??? example "What is on the partition"
+
+    Before `umount`, the directory holds the images you copied:
+
+    ```console
+    $ ls "$MOUNTPOINT/iso"
+    debian-amd64-netinst.iso  nixos-minimal.iso
+    ```
 
 ## Declarative, from the Catalog
 
-<!--
-Advantages over Ventoy, in the order given:
-1. declarative configuration at all, with its consequences — easy to use,
-   catalogs as trust anchor (hash chain), reproducible setups, what one wants
-   for many systems out of a single source of truth;
-2. the configuration is designed so that a frontend per runtime stays cheap.
--->
+Two more ways are in development. They will share as much code as possible:
 
-| Mechanism | When and where | Who | How you use it | Integrity | Updates |
-|---|---|---|---|---|---|
-| imperative: manual copy | any time, from any host that mounted the partition | anyone | a file manager or a shell | none | only manual |
-| **declarative:** on-stick download | after boot, on the target system | anyone | the menu on the stick[^1] | verified against a pinned hash | from the catalog[^2] |
-| **declarative:** flash-time copy | while flashing, on the host | Nix users | `libretoy-dd` | verified against a pinned hash | from the catalog[^2] |
-| **declarative:** nix build | at build time, on the build machine | Nix users and developers | a Nix expression | verified against a pinned hash | from the catalog[^2] |
+- **on-stick download** — pick images from the catalog on the stick itself,
+  after booting the full image.
+- **flash-time copy** — `libretoy-flash` writes the images while flashing.
 
-[^1]: Only with the full image, and still in development — see
-    [Minimal and Full Image](../technical/image-artifacts.md).
+Building images at build time already works:
+[Using the Builder in Other Projects](../technical/image-artifacts.md#using-the-builder-in-other-projects).
 
-[^2]: The catalog is maintained upstream. Once implemented, new versions arrive
-    either on the stick (full image) or by running `libretoy-dd` again —
-    re-flashing is idempotent.
+## Next
 
-<!-- Below: usage/configuration.md for the three declarative mechanisms. -->
+[**Booting**](booting.md){ .md-button }

@@ -1,5 +1,5 @@
 site_name: LibreToy
-site_description: Bootable USB creator — Like Ventoy, but 100% open source
+site_description: Multiboot USB — like Ventoy, but declarative. Boot the images you copy onto one stick; verifiable, without non-reproducible blobs.
 
 # Supplied by the build; without it, no sitemap.
 site_url: !ENV SITE_URL
@@ -24,9 +24,9 @@ nav:
       # Porting a new Image
   - How It Works:
       - docs/technical/README.md
+      - Minimal and Full Image: docs/technical/image-artifacts.md
       - Booting LibreToy: docs/technical/boot-chain.md
       - Booting from LibreToy into Images: docs/technical/boot-methods.md
-      - Minimal and Full Image: docs/technical/image-artifacts.md
       # Modules and Options
       #   libretoy.image
       #   libretoy.image.partitions

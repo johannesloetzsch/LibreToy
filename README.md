@@ -1,31 +1,32 @@
 # LibreToy
 
+Multiboot USB — like Ventoy, but declarative.
 
-Bootable USB creator — Like Ventoy, but 100% open source
+A stick that boots the images you copy onto it — described once and rebuilt
+identically, verifiable without non-reproducible blobs, written with the same
+tool you use for any other distribution.
+[About LibreToy](docs/usage/about.md)
 
 ![logo](./docs/img/LibreToy.png)
-
 
 Stable: <a href="https://gradient.c3d2.de/project/libretoy/task/stable"><img src="https://gradient.c3d2.de/api/v1/tasks/libretoy/stable/badge" alt="Gradient"></a>
 Main: <a href="https://gradient.c3d2.de/project/libretoy/task/main"><img src="https://gradient.c3d2.de/api/v1/tasks/libretoy/main/badge" alt="Gradient"></a>
 
-## Installation
+Only the minimal image is built today; the full image is planned.
 
-### Using prebuild bootloader (Recommended, using CI-build)
+## Start Here
 
-1. Download [`LibreToy*.img`](https://gradient.c3d2.de/api/v1/tasks/libretoy/stable/entry-point-downloads?eval=packages.x86_64-linux.image-minimal&filename=LibreToy-minimal.img)
-2. Copy the image to $DEVICE (`dd if=LibreToy*.img of=$DEVICE bs=4M`)
+[Getting Started](docs/usage/getting_started.md) — install LibreToy and put the
+first images on a stick.
 
+## Learn More
 
-<!--
-### Using Nix (build from scratch)
+- [About](docs/usage/about.md) — what LibreToy is and what it does differently
+- [Getting Started](docs/usage/getting_started.md) — the three steps from a
+  fresh stick to a booting one
+- [How It Works](docs/technical/README.md) — the boot process and the two image
+  variants
 
-```bash
-sudo nix run .#libretoy-dd $DEVICE
-```
+## Contribute
 
-This will:
-1. build `LibreToy-minimal-*.img`
-2. copy `LibreToy-minimal-*.img` to `$DEVICE`
-3. run `libretoy-repartition` (using free space of `$DEVICE` as defined in disko.nix)
--->
+[Contributing](docs/contributing/README.md) — testing, issues, and code.
