@@ -7,8 +7,20 @@ a stick, and whether updating is worth it.
 
 ### Added {#v0-3-0-added}
 
+- **`image-full` is under development**
+  - [x] A tiny initrd with root shell is available.
+  - [x] 3 different implementations (`lean-busybox`, `lean-systemd`, `nixos-systemd`) are being evaluated.
+  - [x] For now only the `base` profile is available.
+  - [ ] `iwlwifi` (including minimal hardware support for network and storage + tooling) and `full-hw` are still under testing.
+- **QEMU run-checks** via `mkQemuRunTest` and `mkBiosUefiRunTest`
+  - BIOS/UEFI boot checks select a GRUB entry, assert the selected entry, and prove an interactive shell command.
 - **Minimal user documentation** finished: a guided path from a fresh stick to
   booting images — installation, adding images, booting and configuration.
+
+### Changed {#v0-3-0-changed}
+
+- Check layout clarified by purpose (`unit-*`, `static-*`, `run-*`); obsolete deprecated boot checks removed.
+- Patched GRUB exposed via `lib.grubPatched` (including `gcroot`) instead of a top-level package.
 
 ## 0.2.0 {#v0-2-0}
 

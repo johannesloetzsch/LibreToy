@@ -6,11 +6,13 @@
   variant,
   version,
   logo,
+  background ? null,
 }:
 let
   # Shown in the bottom right corner of the menu. The project URL, not a
   # per-image option: every image points to the same repository.
   repository = "https://github.com/LibreToy";
+  desktopImage = if background == null then "" else ''desktop-image: "background.png"'';
 in
 {
   tree = pkgs.runCommand "libretoy-theme" { } ''
@@ -21,6 +23,7 @@ in
     title-font: "Unifont Regular 16"
     title-color: "#ffffff"
     desktop-color: "#000000"
+    ${desktopImage}
     # Fixed 768x512 (3:2); proportional needs a fixed gfxmode or a 16:9 asset.
     + image {
       file = "logo.png"
@@ -53,13 +56,18 @@ in
     EOF
 
     cp ${logo} $out/grub/logo.png
+    ${if background == null then "" else "cp ${background} $out/grub/background.png"}
     cp ${pkgs.grub2}/share/grub/unicode.pf2 $out/grub/fonts/
   '';
 
   # Prepended to grub.cfg: switch to the graphical terminal and load the theme.
   # A menu that needs the serial console can replace the output afterwards with
   # `terminal_output serial`.
+  # gfxmode is required so gfxterm gets a real framebuffer mode (not 720x400 text
+  # fallback), which Genode/base-hw also needs when handed off via multiboot2.
   prologue = ''
+    set gfxmode=1024x768,800x600,auto
+    set gfxpayload=keep
     insmod all_video
     insmod gfxterm
     insmod gfxmenu

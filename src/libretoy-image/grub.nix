@@ -66,6 +66,10 @@ pkgs.runCommand "libretoy-grub" { } ''
 
   # GRUB loads the remaining modules from $prefix at runtime. The .lst files
   # tell it which commands and dependencies exist.
+  # Default: copy *all* modules of both builds (≈4.0 MiB i386-pc + ≈5.6 MiB
+  # x86_64-efi). Pruning to a per-image set is a later optimisation; a missing
+  # runtime module fails only after the image already looked green
+  # (loopback/iso9660/multiboot2 are the expensive cases).
   cp ${grub2}/lib/grub/i386-pc/*.mod ${grub2}/lib/grub/i386-pc/*.lst $out/esp/grub/i386-pc/
   cp ${grub2_efi}/lib/grub/x86_64-efi/*.mod ${grub2_efi}/lib/grub/x86_64-efi/*.lst $out/esp/grub/x86_64-efi/
 

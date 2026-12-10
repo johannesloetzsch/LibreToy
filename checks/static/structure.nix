@@ -1,7 +1,7 @@
 # Checks the shipped image: GPT, the BIOS boot chain and the ESP contents.
 { pkgs, image }:
 {
-  image-structure = pkgs.runCommand "image-structure" {
+  static-image-minimal-structure = pkgs.runCommand "static-image-minimal-structure" {
     nativeBuildInputs = with pkgs; [ gptfdisk mtools coreutils gnugrep ];
   } ''
     img="$(echo ${image}/LibreToy-minimal-*.img)"

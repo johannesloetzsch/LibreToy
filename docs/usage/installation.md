@@ -22,6 +22,9 @@ you choose which further images to load over the network.
 
 > *todo*
 
+Until the guided flow exists, the full image boots to a shell on the first
+console (and on the serial console). The stick is already usable from there.
+
 The minimal image below produces a stick of the same kind, but you do the work
 that the initrd would do.
 

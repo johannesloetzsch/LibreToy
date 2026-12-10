@@ -81,12 +81,13 @@ The `''${...}` escaping is Nix syntax and does not appear in the output.
 ## Pinning the patched GRUB
 
 Building GRUB is the expensive part of an image build. The flake exposes the
-patched packages on their own, so they can be kept as a gc-root and reused:
+patched packages via `lib.grubPatched` (and a `gcroot` link-farm), so they can
+be kept as a gc-root and reused:
 
 ```sh
-nix build .#grub-patched --out-link result_grub-patched
+nix build .#lib.grubPatched.gcroot --out-link result_grub-patched
 ```
 
-The output is a `linkFarm` — a directory of symlinks to both GRUB variants — so
-one root holds both. `.tmp/` is gitignored, so the root never ends up in a
-commit.
+The `gcroot` output is a `linkFarm` — a directory of symlinks to both GRUB
+variants — so one root holds both. `.tmp/` is gitignored, so the root never
+ends up in a commit.

@@ -11,6 +11,7 @@ In three steps, a USB stick is ready to boot the images you put on it.
 2. [Put images](images.md) on it.
 3. [Boot](booting.md) from it.
 
+<!-- WIP note: keep this beginner-facing text as-is until the full image is ready for general use. -->
 For almost everyone, the full image is the right choice — but it is still
 planned. Until it is released, only the minimal image exists, which is meant for
 people who build LibreToy with Nix themselves.

@@ -9,8 +9,7 @@ what the stick carries and in where the preparation happens.
 stick like the image of any other distribution, with the standard tools of your
 operating system — no special tool, no Nix, no command line. Later it can boot
 any distribution you choose. It is not as small as the minimal image, but still
-small and quick to write. The full image is planned; until it is released, only
-the minimal image exists.
+small and quick to write. The full image is work in progress (live boot entries and initrd variants are being evaluated); the minimal image remains the stable default.
 
 **For advanced users, the minimal image is the right choice.** It is small and
 leaves every step under your control. It makes sense when you build LibreToy
@@ -133,7 +132,7 @@ installed automatically. You do not have to download them yourself first.
 That is not only easier. It also helps to verify the integrity and authenticity
 of the downloads, which protects against tampered images from unknown sources.
 
-The full image is planned, not built yet. When it is built, it will produce
+The full image is work in progress. The current build produces
 `LibreToy-full-<version>.img` and the version-free `LibreToy-full.img`.
 
 ## How Images Are Built
@@ -209,3 +208,13 @@ configuration are passed as a list.
     imports it. `partitions.ESP.size` matches `image-minimal`; without it the
     module default of 100 MiB applies. The GRUB entry is appended to the ones
     the module generates, because `grubConfig` is a `types.lines` option.
+
+For a real-world example, see
+[nixos-genode-hybrid (`mklibretoy`)](https://github.com/johannesloetzsch/nixos-genode-hybrid/tree/mklibretoy).
+
+`lib.mkInitrd` builds a LibreToy initrd from `modules/initrd` options (for
+example to select the initrd variant and extra tools).
+
+For boot tests, `lib.mkQemuRunTest` (single BIOS/UEFI QEMU run: GRUB selection,
+marker, optional shell command) and `lib.mkBiosUefiRunTest` (the same case for
+both firmwares) are available.

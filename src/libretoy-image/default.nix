@@ -8,9 +8,17 @@
 let
   inherit (pkgs) lib;
 in
-module:
+arg:
 let
-  modules = if builtins.isList module then module else [ module ];
+  # Back-compat: arg can be a module/list (old) or { modules; readmeText?; readmePath?; }.
+  isConfig =
+    builtins.isAttrs arg
+    && (arg ? modules || arg ? readmeText || arg ? readmePath)
+    && !(arg ? libretoy);
+  modulesArg = if isConfig then arg.modules else arg;
+  modules = if builtins.isList modulesArg then modulesArg else [ modulesArg ];
+  readmeText = if isConfig && arg ? readmeText then arg.readmeText else null;
+  readmePath = if isConfig && arg ? readmePath then arg.readmePath else "/libretoy/README";
 
   config = (lib.evalModules {
     modules = [ ../../modules/libretoy/image ] ++ modules;
@@ -18,6 +26,7 @@ let
   }).config.libretoy.image;
 
   failed = builtins.filter (a: !a.assertion) config.assertions;
+  readme = (import ./readme.nix { inherit pkgs lib; }) { inherit config; text = readmeText; path = readmePath; };
 in
 if failed != [ ] then
   throw ''
@@ -25,4 +34,4 @@ if failed != [ ] then
     ${lib.concatMapStringsSep "\n" (a: "  - ${a.message}") failed}
   ''
 else
-  (import ./build.nix { inherit pkgs; }) { inherit config; }
+  (import ./build.nix { inherit pkgs; }) { inherit config readme; }

@@ -10,7 +10,8 @@
 | `libretoy-dd` | Writes a LibreToy image to the device from the host, then applies the configuration. |
 | `libretoy-repartition` | Repartitions the stick on the device. |
 | `modules/images` | Holds the image catalog (URL and hash) and places images on the stick. |
-| `libretoy-live` | Runs on the target from the full image: hands over to `libretoy-config` and applies the configuration idempotently. |
+| `libretoy-live` | Runs on the target from the full image. Planned: hand over to `libretoy-config` and apply the configuration idempotently. Today: a shell that prints a marker. |
+| `modules/initrd` | `minimal.nix` builds the live pair: busybox init, marker, one shell per console. The NixOS stage-1 modules beside it hold the repartitioning service. |
 | Deliverables | The minimal image (bootloader only) and the full image (bootloader, kernel and initrd). |
 
 ## libretoy-live and libretoy-dd (Whitebox)

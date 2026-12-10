@@ -68,6 +68,17 @@ fill_vfat() {
 mkfs_partition() {
   local index=$1 type=$2 label=$3 uuid=$4 size=$5 tree=$6
   local img="$out/$index.img"
+
+  # Pre-flight before anything is written: the tree must fit with room for
+  # filesystem overhead. Without it a too-small ESP fails deep inside mcopy
+  # with an opaque error. 95 % is conservative for FAT and ext.
+  local tree_size
+  tree_size=$(du -sb "$tree" | cut -f1)
+  if [ "$tree_size" -ge $(( size * 95 / 100 )) ]; then
+    echo "libretoy: partition $index ($label) tree needs $tree_size bytes, size is $size" >&2
+    exit 1
+  fi
+
   truncate -s "$size" "$img"
 
   case "$type" in

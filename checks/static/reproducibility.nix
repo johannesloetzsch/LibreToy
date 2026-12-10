@@ -6,7 +6,7 @@ let
   second = image.overrideAttrs (o: { name = "${o.name}-rebuild"; });
 in
 {
-  image-reproducibility = pkgs.runCommand "image-reproducibility" { } ''
+  static-image-minimal-reproducibility = pkgs.runCommand "static-image-minimal-reproducibility" { } ''
     a=$(sha256sum ${image}/LibreToy-minimal.img | cut -d' ' -f1)
     b=$(sha256sum ${second}/LibreToy-minimal.img | cut -d' ' -f1)
     if [ "$a" != "$b" ]; then

@@ -12,7 +12,7 @@ tool you use for any other distribution.
 Stable: <a href="https://gradient.c3d2.de/project/libretoy/task/stable"><img src="https://gradient.c3d2.de/api/v1/tasks/libretoy/stable/badge" alt="Gradient"></a>
 Main: <a href="https://gradient.c3d2.de/project/libretoy/task/main"><img src="https://gradient.c3d2.de/api/v1/tasks/libretoy/main/badge" alt="Gradient"></a>
 
-Only the minimal image is built today; the full image is planned.
+The full image is work in progress. At the moment different implementations of building the initrd for `libretoy-live` are evaluated. Shell access works, but the payload of `libretoy-live` (even minimal tooling and drivers) is not yet available.
 
 ## Start Here
 

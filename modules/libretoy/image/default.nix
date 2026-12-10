@@ -132,8 +132,17 @@ in
           type = types.path;
           default = ../../../docs/img/LibreToy.png;
           description = ''
-            Background image of the boot menu. The title shows
+            Logo image shown in the boot menu. The title shows
             "name variant version".
+          '';
+        };
+
+        background = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          description = ''
+            Optional GRUB theme desktop background image (desktop-image).
+            When null, the theme uses a solid desktop color.
           '';
         };
       };

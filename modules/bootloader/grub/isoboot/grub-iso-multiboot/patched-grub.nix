@@ -11,8 +11,14 @@ let
   patchGrub = p: p.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./syslinux-linux-extra.patch ];
   });
-in
-{
   grub2 = patchGrub pkgs.grub2;
   grub2_efi = patchGrub pkgs.grub2_efi;
+in
+{
+  inherit grub2 grub2_efi;
+  # Link-farm wrapper for gc-pinning the patched GRUB packages.
+  gcroot = pkgs.linkFarm "grub-patched" [
+    { name = "grub2"; path = grub2; }
+    { name = "grub2_efi"; path = grub2_efi; }
+  ];
 }

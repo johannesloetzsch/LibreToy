@@ -1,6 +1,6 @@
 # Turns an evaluated `libretoy.image` configuration into the image derivation.
 { pkgs }:
-{ config }:
+{ config, readme ? null }:
 let
   inherit (pkgs) lib;
 
@@ -15,7 +15,7 @@ let
 
   theme = (import ./theme.nix { inherit pkgs; }) {
     inherit (config) name variant version;
-    inherit (config.bootloader.theme) logo;
+    inherit (config.bootloader.theme) logo background;
   };
 
   partitions = map (p: p // {
@@ -33,8 +33,9 @@ let
 
   filesystems = lib.unique (map (p: p.filesystem.type) (lib.filter (p: p.filesystem != null) partitions));
 
+  readmeEntry = if readme == null then "" else readme.grubEntry;
   grub = (import ./grub.nix { inherit pkgs; }) {
-    grubConfig = theme.prologue + config.bootloader.grubConfig;
+    grubConfig = theme.prologue + config.bootloader.grubConfig + readmeEntry;
     extraModules = config.bootloader.extraGrubModules ++ [
       "all_video"
       "gfxterm"
@@ -46,8 +47,9 @@ let
   };
 
   # GRUB's own files and the theme live on the EFI system partition.
+  readmeEsp = if readme == null then [ ] else [ readme.espDir ];
   withGrub = map
-    (p: if p.type == "EF00" then p // { contents = [ "${grub}/esp" theme.tree ] ++ p.contents; } else p)
+    (p: if p.type == "EF00" then p // { contents = [ "${grub}/esp" theme.tree ] ++ readmeEsp ++ p.contents; } else p)
     partitions;
 
   layoutJson = pkgs.writeText "layout.json" (builtins.toJSON {

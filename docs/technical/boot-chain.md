@@ -58,7 +58,8 @@ from `/grub/grub.cfg` there. The menu is defined once, not twice.
 `mkLibreToyImage` — our build function, defined in
 `src/libretoy-image/default.nix` — produces exactly this layout: GPT, a 1 MiB
 BBP, a 100 MiB ESP, and both boot paths inside. The sizes are defaults; the
-layout is computed from the configuration, not assembled by hand.
+layout is computed from the configuration, not assembled by hand. The full
+image overrides the ESP size, because it has to hold a kernel and an initrd.
 
 ## The Stages of a Legacy Boot
 
@@ -151,18 +152,56 @@ The UEFI path needs none of this: `grub-mkimage` writes
 `EFI/BOOT/BOOTX64.EFI`, the firmware loads it from the ESP, and the file already
 carries the configuration that searches for `/grub/grub.cfg`.
 
-Two checks inspect the result. `checks/structure.nix` re-reads what the script
+The checks inspect the result. `checks/structure.nix` re-reads what the script
 wrote — the address at `0x5C`, the `90 90` pair, the blocklist — and looks for
 `BOOTX64.EFI` and the module files inside the ESP. `checks/boot.nix` boots the
 image with SeaBIOS and with OVMF — the BIOS and the UEFI implementation QEMU
 ships — and waits for a marker on the serial console.
 
+## The Live Entries: Booting the Stick Itself
+
+*Target state for the current WIP (not fully implemented yet):*
+
+The full image adds nine menu entries that boot the stick's own system, so the
+stick can be adjusted without a second computer: three implementations
+(`lean-busybox`, `nixos-systemd`, `lean-systemd`) times three hardware profiles
+(`base`, `iwlwifi`, `full`). `base` is the keyboard baseline and the default
+entry.
+
+- Kernel and initrds sit on the ESP in `/libretoy/boot/`: one `bzImage` shared
+  by all entries, one directory per entry with `initrd` and `kernel-params`
+  (one line of arguments).
+- The entry finds the ESP by file, not by device:
+  `search --no-floppy --set=root --file /libretoy/boot/bzImage`. The device
+  number of a USB stick is not stable; the file is.
+- GRUB's output goes to the serial console as well as to the screen
+  (`serial --unit=0 --speed=115200`, `terminal_input console serial`,
+  `terminal_output console serial`). Without that a headless machine shows
+  nothing, and the boot checks are blind.
+- The kernel gets `console=tty0 console=ttyS0,115200`, and every initrd loads
+  its profile's kernel modules. The busybox variant ships a short `/init` that
+  mounts `/dev`, `/proc` and `/sys`, prints the marker and starts one shell per
+  console; the two systemd variants boot `libretoy.target` with one shell unit
+  per console. `full` adds every loadable module plus the firmware those
+  modules reference, which is why its initrds are ~700 MB while `base` and
+  `iwlwifi` stay between 14 and 33 MB.
+
+The entry is rendered from the same `kernel-params` file that `-append` can use,
+so a manual QEMU boot and the stick run with identical arguments. The checks
+cover every cell of the matrix: `live-initrd-*` and `live-contract-*` boot and
+inspect each pair directly, `live-input` types a command into the shell,
+`full-image-structure` reads the nine entries back from the image, and
+`live-bios`/`live-uefi` boot the shipped image through GRUB on BIOS and UEFI.
+All boot checks wait for `LIBRETOY-LIVE-READY`; the input check then proves
+that the shell executes what it receives.
+
 <!--
 Sources: src/libretoy-image/{assemble.sh,grub.nix,layout.nix},
 modules/libretoy/image/default.nix (BBP 1 MiB, ESP 100 MiB),
 checks/{structure,boot}.nix.
-Sizes measured on the current build (0.2.2): boot.img 512 B, core.img 156 886 B,
-BOOTX64.EFI 708 608 B, grub.cfg 786 B, ESP tree 2.7 MiB.
+Sizes measured on the default build (0.2.2): boot.img 512 B, core.img 156 886 B,
+BOOTX64.EFI 708 608 B, grub.cfg 786 B, ESP tree 2.7 MiB. The full image
+overrides the ESP size to 3.5 GiB to hold the nine live initrds.
 core.img occupies 307 sectors; the blocklist length is 306 (307 - 1).
 core.img's size grows with the module list, so the number is a snapshot.
 Not from this repo, taken from GRUB and the UEFI specification: the 0x80 fix-up,
