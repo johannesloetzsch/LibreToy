@@ -26,7 +26,11 @@ let
   }).config.libretoy.image;
 
   failed = builtins.filter (a: !a.assertion) config.assertions;
-  readme = (import ./readme.nix { inherit pkgs lib; }) { inherit config; text = readmeText; path = readmePath; };
+  readme =
+    if config.bootloader.readme.enable then
+      (import ./readme.nix { inherit pkgs lib; }) { inherit config; text = readmeText; path = readmePath; }
+    else
+      null;
 in
 if failed != [ ] then
   throw ''

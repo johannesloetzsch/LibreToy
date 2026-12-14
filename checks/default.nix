@@ -31,5 +31,6 @@ unit
 // (import ./static/structure.nix { inherit pkgs image; })
 // (import ./static/reproducibility.nix { inherit pkgs image; })
 // (import ./static/full-image.nix { inherit pkgs; image = imageFull; })
+// (import ./static/readme-hostname.nix { inherit pkgs; })
 // (import ./static/initrd-content-3x3-wip.nix { inherit pkgs; })
 // (import ./run { inherit pkgs; image = imageFull; })

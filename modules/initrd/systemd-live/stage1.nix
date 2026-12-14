@@ -27,9 +27,13 @@
   # Module lists and firmware come from the hardware profile; see
   # ../systemd-live.nix. Only systemd-specific settings live here.
   # Both consoles: VGA for the physical stick, serial for the QEMU checks.
+  # tty0 last => primary console: systemd status/kernel messages visible on VGA/SDL.
+  # ttyS0 still receives kernel messages; our debug scripts also write to ttyS0 explicitly.
+  # NOTE(debug): if serial needs live systemd/journal status too, add an optional
+  # journalctl -f mirror service to /dev/ttyS0 (tradeoff: duplicate output).
   boot.kernelParams = [
-    "console=tty0"
     "console=ttyS0,115200"
+    "console=tty0"
     "rd.systemd.unit=libretoy.target"
     # Keyboard of Fujitsu Lifebooks (D21), same as the busybox variant.
     "i8042.nomux=1"

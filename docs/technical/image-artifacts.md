@@ -210,7 +210,7 @@ configuration are passed as a list.
     the module generates, because `grubConfig` is a `types.lines` option.
 
 For a real-world example, see
-[nixos-genode-hybrid (`mklibretoy`)](https://github.com/johannesloetzsch/nixos-genode-hybrid/tree/mklibretoy).
+[nixos-genode-hybrid (`mklibretoy`)](https://github.com/johannesloetzsch/nixos-genode-hybrid/blob/mklibretoy/nix/mklibretoy-e2e-image.nix#L46).
 
 `lib.mkInitrd` builds a LibreToy initrd from `modules/initrd` options (for
 example to select the initrd variant and extra tools).

@@ -13,7 +13,8 @@ let
   inherit (pkgs) lib;
 
   variants = import ../../modules/libretoy/live/variants.nix { inherit pkgs; };
-  # +1 for the "Info / README" menuentry added by modules/libretoy/live.
+  # The generic "Info / README" entry is disabled; the image adds exactly one
+  # README entry of its own.
   expectedCount = builtins.length variants + 1;
 in
 {
@@ -48,10 +49,14 @@ in
       exit 1
     }
   '') variants}
-  printf '%s\n' "$cfg" | grep -Fq 'Info / README' || {
-    echo "missing Info / README menu entry" >&2
+  printf '%s\n' "$cfg" | grep -Fq 'README — about this image' || {
+    echo "missing README menu entry" >&2
     exit 1
   }
+  if printf '%s\n' "$cfg" | grep -Fq 'Info / README'; then
+    echo "generic Info / README entry must not appear" >&2
+    exit 1
+  fi
 
   touch $out
   '';

@@ -9,7 +9,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
       mkLibreToyImage = import ./src/libretoy-image { inherit pkgs; };
       mkInitrd = import ./modules/initrd/mkInitrd.nix { inherit pkgs; };
-      version = "0.3.0";
+      version = "0.4.0-PoC";
     in
     {
       packages.${system} = {

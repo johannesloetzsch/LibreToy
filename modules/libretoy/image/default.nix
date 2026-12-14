@@ -79,6 +79,17 @@ in
         '';
       };
 
+      readme.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = ''
+          Add the generated generic README: a file on the ESP plus an
+          "Info / README" GRUB entry that displays it. Set to false when a
+          module contributes its own specific README entry, so the generic
+          one is not shown alongside it.
+        '';
+      };
+
       linuxExtra = mkOption {
         type = types.lines;
         default = "";

@@ -3,6 +3,32 @@
 Notable changes per release. Each entry says what changed for the people who use
 a stick, and whether updating is worth it.
 
+## 0.4.0-PoC {#v0-4-0-poc}
+
+Proof of concept — not the later final 0.4.0.
+
+### Added {#v0-4-0-poc-added}
+
+- **3x3 test matrix** in the GRUB menu: three initrd implementations
+  (`lean-busybox`, `lean-systemd`, `nixos-systemd`) × three hardware profiles
+  (`base`, `iwlwifi`, `full-hw`). It shows which combination boots, which tools
+  exist and which drivers and firmware work on real machines. A `README` menu
+  entry and one `/README` per initrd explain the matrix.
+- **Interactive debugging**: serial console and SDL on screen at the same time
+  via tmux in all non-base profiles, plus `libretoy-hardware-debug` and
+  `libretoy-tmux-debug` for read-only facts in `/run`.
+- **Networking**: ethernet + DHCP everywhere; NetworkManager, `nmcli`, `nmtui`,
+  D-Bus and `wpa_supplicant` in `iwlwifi`/`full-hw`. In Busybox, udev is started
+  so NM manages every non-loopback device.
+- **Checks for the whole matrix**: BIOS/UEFI boot, GRUB entry selection and an
+  interactive shell command, plus static initrd-content and README/hostname
+  checks.
+
+### Updating {#v0-4-0-poc-updating}
+
+No migration needed, but the stick must be rewritten to get the new GRUB
+entries. This PoC image is substantially larger than 0.3.0.
+
 ## 0.3.0 {#v0-3-0}
 
 ### Added {#v0-3-0-added}

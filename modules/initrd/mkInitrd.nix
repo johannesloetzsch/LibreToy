@@ -32,7 +32,7 @@ let
             };
 
             profile = mkOption {
-              type = types.enum [ "base" "iwlwifi" "full" ];
+              type = types.enum [ "base" "iwlwifi" "full-hw" ];
               default = "base";
               description = "High-level hardware/feature profile (3x3 column).";
             };
@@ -61,6 +61,12 @@ let
               description = "Start interactive shell (current default behavior).";
             };
 
+            payload.shell.package = mkOption {
+              type = types.nullOr types.package;
+              default = null;
+              description = "Interactive shell package/script. null = default libretoy shell wrapper (tmux attach/new for iwlwifi/full-hw, fallback to interactive shell).";
+            };
+
             payload.scripts = mkOption {
               type = types.listOf types.lines;
               default = [ ];
@@ -80,6 +86,14 @@ let
 
   cfg = eval.config.libretoy.initrd;
 
+  shellPackage =
+    if cfg.payload.shell.package != null then cfg.payload.shell.package
+    else import ./libretoy-shell.nix {
+      inherit pkgs;
+      profile = cfg.profile;
+      fallbackShell = if cfg.variant == "systemd-nixos" then "${pkgs.bash}/bin/bash" else "/bin/sh";
+    };
+
   builder =
     if cfg.variant == "busybox" then ./busybox.nix
     else if cfg.variant == "systemd-nixos" then ./systemd-live.nix
@@ -91,6 +105,7 @@ let
     profile = cfg.profile;
     firmware = cfg.firmware;
     extraTools = cfg.extraUtils;
+    inherit shellPackage;
   };
 
   drv = import builder args;
